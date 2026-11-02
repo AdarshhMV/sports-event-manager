@@ -10,25 +10,25 @@
 <body>
 
     <!-- TOP NAVIGATION -->
-    {% if not user.is_authenticated %}
+    {% if not user.is_authenticated or public_view %}
         <nav class="public-navbar">
             <h2>Sports Event Manager</h2>
         </nav>
     {% else %}
         <header class="dashboard-header">
-            <!-- Hamburger Icon -->
-            <button id="sidebarToggle" class="menu-toggle" aria-label="Toggle Menu">
-                &#9776;
+            <button id="sidebarToggle" class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">
+                <span aria-hidden="true">&#9776;</span>
             </button>
             <div class="brand-title">Sports Event Manager</div>
+            <span class="header-context">Campus athletics</span>
         </header>
     {% endif %}
 
     <!-- MAIN LAYOUT WRAPPER -->
-    <div class="{% if user.is_authenticated %}dashboard-container{% endif %}">
+    <div class="{% if user.is_authenticated and not public_view %}dashboard-container{% endif %}">
         
         <!-- SIDEBAR (Only for authenticated users) -->
-        {% if user.is_authenticated %}
+        {% if user.is_authenticated and not public_view %}
             <nav id="sidebar" class="sidebar">
                 <ul class="sidebar-menu">
                     <li><a href="{% url 'home' %}">Dashboard Home</a></li>
@@ -39,7 +39,12 @@
                     
                     <!-- NEW: Manage Team (Only visible to Authorities/Captains/Coaches) -->
                     {% if user.role != 'STUDENT' %}
-                    <li><a href="{% url 'manage_team' %}" style="color: #FF6B6B;">⚙ Manage Team</a></li>
+                    <li><a href="{% url 'manage_team' %}" class="sidebar-link-accent">Manage Team</a></li>
+                    {% endif %}
+
+                    <!-- NEW: Role Management (Only visible to Sports Admins) -->
+                    {% if user.role == 'SPORTS_ADMIN' %}
+                    <li><a href="{% url 'sports_admin_dashboard' %}" class="sidebar-link-accent">Role Management</a></li>
                     {% endif %}
                     
                     <!-- NEW: Confirmed Roster Page -->
@@ -57,12 +62,11 @@
                 </ul>
             </nav>
             
-            <!-- Dark overlay -->
             <div id="sidebarOverlay" class="sidebar-overlay"></div>
         {% endif %}
 
         <!-- DYNAMIC MAIN CONTENT AREA -->
-        <main class="{% if user.is_authenticated %}main-content{% else %}public-content{% endif %}">
+        <main class="{% if user.is_authenticated and not public_view %}main-content{% else %}public-content{% endif %}">
             
             {% block content %}
             <!-- Child templates inject content here -->
@@ -73,7 +77,7 @@
     </div>
 
     <!-- SCRIPTS -->
-    {% if user.is_authenticated %}
+    {% if user.is_authenticated and not public_view %}
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const toggleBtn = document.getElementById('sidebarToggle');
@@ -83,6 +87,7 @@
             function toggleMenu() {
                 sidebar.classList.toggle('active');
                 overlay.classList.toggle('active');
+                toggleBtn.setAttribute('aria-expanded', sidebar.classList.contains('active'));
             }
 
             if(toggleBtn) {

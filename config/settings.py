@@ -1,4 +1,10 @@
+import os
 from pathlib import Path
+import dj_database_url
+from dotenv import load_dotenv
+
+# Load environment variables from a .env file
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -8,12 +14,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-k@g4pee_k-&hw#pocg-!@bz9e61v#=9z!h9_!a$u@c!#r3!8z8'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-k@g4pee_k-&hw#pocg-!@bz9e61v#=9z!h9_!a$u@c!#r3!8z8')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*'] # Allowing all for local dev; restrict this in Sprint 3
 
 
 # Application definition
@@ -60,17 +66,13 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
-
+# Using dj_database_url to parse the Neon PostgreSQL connection string from .env
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'sports_event_manager',
-        'USER': 'root',
-        'PASSWORD': '1234',
-        'HOST': 'localhost',
-        'PORT': '3306',
-    }
+    'default': dj_database_url.config(
+        default=os.environ.get('DATABASE_URL'),
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
 }
 
 
@@ -122,3 +124,6 @@ AUTH_USER_MODEL = 'accounts.User'
 
 # Authentication Settings
 LOGIN_URL = 'login'
+
+# Keeping console backend for Sprint 1 local development
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

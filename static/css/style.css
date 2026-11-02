@@ -5,17 +5,15 @@
 :root {
     --primary-red: #C8102E;
     --primary-red-hover: #a00d24;
-    --black: #111111;
-    --dark-grey: #222222;
-    --border-grey: #333333;
-    --text-grey: #6B7280; /* Softened for better readability */
-    --light-grey: #F3F4F6;
+    --black: #171719;
+    --dark-grey: #29292d;
+    --border-grey: #dedee2;
+    --text-grey: #66666f;
+    --light-grey: #f4f4f6;
     --white: #FFFFFF;
-    
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    
+    --shadow-sm: 0 2px 8px rgba(23, 23, 25, 0.06);
+    --shadow-md: 0 12px 28px rgba(23, 23, 25, 0.08);
+    --shadow-lg: 0 22px 55px rgba(23, 23, 25, 0.14);
     --header-height: 64px;
 }
 
@@ -26,12 +24,17 @@
 }
 
 body, html {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background-color: var(--light-grey);
+    font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+    background:
+        radial-gradient(ellipse at 92% 8%, rgba(200, 16, 46, 0.13), transparent 36%),
+        radial-gradient(ellipse at 5% 92%, rgba(200, 16, 46, 0.09), transparent 42%),
+        linear-gradient(135deg, #fff 0%, #fff7f8 48%, #fae5e9 100%);
+    background-attachment: fixed;
     color: var(--black);
     line-height: 1.6;
     overflow-x: hidden; 
     -webkit-font-smoothing: antialiased;
+    min-height: 100%;
 }
 
 a {
@@ -42,6 +45,14 @@ a {
 
 a:hover {
     color: var(--primary-red-hover);
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+::selection {
+    background: rgba(200, 16, 46, 0.18);
 }
 
 /* Custom Scrollbar for a premium feel */
@@ -64,21 +75,71 @@ a:hover {
    Public Layout (Login & Signup)
    ========================================================================== */
 .public-navbar {
-    background-color: var(--primary-red);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(112deg, #a90e27 0%, #d21b38 55%, #ed3a50 100%);
     color: var(--white);
-    height: var(--header-height);
+    min-height: 76px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    box-shadow: var(--shadow-md);
+    padding: 0 clamp(1.25rem, 5vw, 4rem);
+    box-shadow: 0 8px 24px rgba(126, 9, 29, 0.2);
+}
+
+.public-navbar::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 340px;
+    height: 340px;
+    right: -110px;
+    top: -235px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+    box-shadow: 0 0 0 28px rgba(255, 255, 255, 0.035), 0 0 0 58px rgba(255, 255, 255, 0.025);
+}
+
+.public-navbar h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.public-navbar h2::before,
+.brand-title::before {
+    content: 'S';
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--white);
+    font-size: 1.2rem;
+    font-weight: 800;
 }
 
 .public-content {
-    max-width: 420px;
-    margin: 4rem auto;
-    padding: 2.5rem;
+    width: 100%;
+    min-height: calc(100vh - 76px);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 3.5rem 1.25rem;
+}
+
+.auth-panel {
+    width: min(100%, 460px);
+    margin: 0 auto;
+    padding: 2.25rem;
     background: var(--white);
-    border-radius: 12px;
+    border: 1px solid rgba(23, 23, 25, 0.08);
+    border-top: 4px solid var(--primary-red);
+    border-radius: 10px;
     box-shadow: var(--shadow-lg);
     animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -94,12 +155,12 @@ a:hover {
     left: 0;
     width: 100%;
     height: var(--header-height);
-    background-color: var(--primary-red);
+    background: linear-gradient(112deg, #a90e27 0%, #cf1835 58%, #e8324b 100%);
     color: var(--white);
     display: flex;
     align-items: center;
-    padding: 0 1.5rem;
-    box-shadow: var(--shadow-md);
+    padding: 0 clamp(1rem, 3vw, 2rem);
+    box-shadow: 0 8px 24px rgba(126, 9, 29, 0.2);
     z-index: 1000;
 }
 
@@ -107,23 +168,37 @@ a:hover {
     background: transparent;
     border: none;
     color: var(--white);
-    font-size: 1.8rem;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+    font-size: 1.35rem;
     cursor: pointer;
-    margin-right: 1.5rem;
-    transition: transform 0.2s ease;
+    margin-right: 0.9rem;
+    transition: background 0.2s ease, transform 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .menu-toggle:hover {
-    transform: scale(1.1);
+    background: rgba(255, 255, 255, 0.14);
+    transform: translateY(-1px);
 }
 
 .brand-title {
-    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.header-context {
+    margin-left: auto;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.85rem;
     font-weight: 600;
-    letter-spacing: 0.5px;
 }
 
 /* Page Layout Container */
@@ -140,12 +215,13 @@ a:hover {
     left: -280px; 
     width: 280px;
     height: calc(100vh - var(--header-height));
-    background-color: var(--black);
+    background: linear-gradient(180deg, #202023 0%, #111113 100%);
     color: var(--white);
     overflow-y: auto;
     transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 900;
-    box-shadow: 4px 0 10px rgba(0,0,0,0.3);
+    box-shadow: 16px 0 38px rgba(0, 0, 0, 0.24);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .sidebar.active {
@@ -156,26 +232,32 @@ a:hover {
     list-style: none;
     display: flex;
     flex-direction: column;
-    padding: 1rem 0;
+    padding: 1.1rem 0.65rem;
 }
 
 .sidebar-menu li a, 
 .logout-btn {
     display: block;
-    padding: 1.2rem 2rem;
-    color: #9CA3AF; /* Specific grey for dark mode sidebar */
+    padding: 0.85rem 1rem;
+    margin: 0.18rem 0;
+    color: #d0cfd3;
     text-decoration: none;
-    border-left: 4px solid transparent;
-    transition: all 0.3s ease;
-    font-size: 1.05rem;
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    font-size: 0.96rem;
     text-align: left;
 }
 
 .sidebar-menu li a:hover, 
 .logout-btn:hover {
-    background-color: var(--dark-grey);
+    background-color: rgba(255, 255, 255, 0.08);
     color: var(--white);
-    border-left: 4px solid var(--primary-red);
+    border-left-color: #f0445d;
+}
+
+.sidebar-link-accent {
+    color: #ff9cab !important;
 }
 
 .logout-form {
@@ -215,18 +297,21 @@ a:hover {
 /* Main Content Area */
 .main-content {
     flex-grow: 1;
-    padding: 2.5rem;
+    padding: clamp(1.25rem, 4vw, 3rem);
     width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
     animation: fadeIn 0.8s ease;
 }
 
 .card {
     background: var(--white);
-    padding: 2.5rem;
-    border-radius: 12px;
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+    border: 1px solid rgba(23, 23, 25, 0.07);
+    border-radius: 8px;
     box-shadow: var(--shadow-md);
     margin-bottom: 1.5rem;
-    border-top: 4px solid var(--primary-red);
+    border-top: 3px solid var(--primary-red);
 }
 
 /* ==========================================================================
@@ -235,6 +320,13 @@ a:hover {
 form { display: flex; flex-direction: column; gap: 1.2rem; }
 .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
 label { font-weight: 600; font-size: 0.95rem; color: var(--dark-grey); }
+
+h1, h2, h3 {
+    line-height: 1.25;
+    color: var(--black);
+}
+
+p { color: inherit; }
 
 /* Unified Input Styling for all types */
 input[type="text"], 
@@ -312,12 +404,21 @@ input[type="file"] {
     border-collapse: collapse;
     text-align: left;
     margin-top: 1rem;
+    background: var(--white);
+    min-width: 620px;
+}
+
+.table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 1rem;
 }
 
 .table th {
     padding: 14px 12px;
-    background-color: var(--light-grey);
-    border-bottom: 2px solid #D1D5DB;
+    background-color: #f2f2f4;
+    border-bottom: 2px solid var(--border-grey);
     color: var(--dark-grey);
     font-weight: 600;
 }
@@ -329,7 +430,90 @@ input[type="file"] {
 }
 
 .table tbody tr:hover {
-    background-color: #F9FAFB;
+    background-color: #fff7f8;
+}
+
+table:not(.table) {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+table:not(.table) th {
+    padding: 0.85rem 0.75rem;
+    background: #f2f2f4;
+    border-bottom: 2px solid var(--border-grey);
+    color: var(--dark-grey);
+}
+
+table:not(.table) td {
+    padding: 0.85rem 0.75rem;
+    border-bottom: 1px solid #e8e8eb;
+}
+
+.table-primary-value {
+    color: var(--black);
+    font-weight: 700;
+}
+
+.text-muted {
+    color: var(--text-grey);
+}
+
+.status-toggle {
+    padding: 0.45rem 0.7rem;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.status-toggle.is-selected {
+    background: #e8f5ec;
+    border-color: #7bb78d;
+    color: #24683a;
+}
+
+.status-toggle.is-pending {
+    background: #fff0f2;
+    border-color: #e7a0ac;
+    color: var(--primary-red);
+}
+
+.profile-card {
+    max-width: 680px;
+}
+
+.profile-details {
+    display: grid;
+    gap: 0;
+    font-size: 1rem;
+}
+
+.profile-row {
+    display: grid;
+    grid-template-columns: minmax(90px, 130px) minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid #ececef;
+}
+
+.profile-row:last-child {
+    border-bottom: 0;
+}
+
+.profile-label {
+    color: var(--text-grey);
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #e8e8eb;
 }
 
 /* Status Badges */
@@ -367,12 +551,37 @@ input[type="file"] {
     }
 
     .public-content {
-        margin: 2rem 1rem;
-        padding: 2rem 1.5rem;
+        min-height: calc(100vh - 68px);
+        padding: 2rem 1rem;
+    }
+
+    .auth-panel {
+        padding: 1.75rem 1.35rem;
     }
 
     .card {
         padding: 1.5rem;
+    }
+
+    .header-context {
+        display: none;
+    }
+
+    .table-responsive {
+        max-width: 100%;
+    }
+
+    table:not(.table) {
+        min-width: 620px;
+    }
+
+    .profile-row {
+        grid-template-columns: minmax(74px, 90px) minmax(0, 1fr);
+        gap: 0.65rem;
+    }
+
+    .status-toggle {
+        max-width: 100%;
     }
     
     /* Make tables horizontally scrollable on small screens so they don't break */
@@ -388,21 +597,44 @@ input[type="file"] {
    Custom Form Elements (Dropdowns & Checkboxes)
    ========================================================================== */
 
-/* Custom Dropdown Styling */
-select.custom-select {
+/* Shared dropdown styling */
+select:not([multiple]) {
     appearance: none; /* Removes native OS styling */
     -webkit-appearance: none;
     -moz-appearance: none;
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-image:
+        url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"),
+        linear-gradient(135deg, rgba(200, 16, 46, 0.07), rgba(255, 255, 255, 0) 55%),
+        linear-gradient(180deg, #fff 0%, #fbf8f9 100%);
     background-repeat: no-repeat;
-    background-position: right 1rem center;
-    background-size: 1em;
-    padding-right: 2.5rem; /* Make room for the custom arrow */
+    background-position: right 1rem center, center, center;
+    background-size: 1rem, 100% 100%, 100% 100%;
+    padding: 0.85rem 2.8rem 0.85rem 1rem;
+    border: 1px solid #d8c9cc;
+    border-bottom: 2px solid rgba(200, 16, 46, 0.42);
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(23, 23, 25, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    color: var(--dark-grey);
+    font-weight: 600;
     cursor: pointer;
+    min-height: 48px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
-select.custom-select:hover {
+select:not([multiple]):hover {
     border-color: var(--primary-red);
+    box-shadow: 0 5px 14px rgba(200, 16, 46, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transform: translateY(-1px);
+}
+
+select:not([multiple]):active {
+    transform: translateY(0);
+    box-shadow: inset 0 1px 3px rgba(23, 23, 25, 0.1);
+}
+
+select:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
 }
 
 /* Custom Checkbox Styling */
@@ -439,4 +671,13 @@ input[type="file"].custom-file {
 input[type="file"].custom-file:hover {
     border-color: var(--primary-red);
     background-color: #fff0f0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

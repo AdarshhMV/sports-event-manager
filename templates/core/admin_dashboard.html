@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <h2 style="color: var(--primary-red); margin-bottom: 0.5rem;">Role & Sport Management</h2>
+    <p style="color: var(--text-grey); margin-bottom: 2rem;">Add new sports and manage student privileges.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="form-error" style="margin-bottom: 1.5rem; {% if message.tags == 'success' %}background-color: #e6ffed; border-color: #28a745; color: #155724;{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- ADD SPORT FORM -->
+    <div style="background-color: var(--light-grey); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; border-left: 4px solid var(--primary-red);">
+        <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Create New Sport / Event</h3>
+        <form method="POST" action="{% url 'sports_admin_dashboard' %}" style="flex-direction: row; align-items: flex-end; gap: 10px;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_sport">
+            
+            <div class="form-group" style="flex-grow: 1;">
+                <label for="sport_name">Sport Name</label>
+                <input type="text" id="sport_name" name="sport_name" placeholder="e.g., Basketball, 100m Sprint" required style="background-color: white;">
+            </div>
+            <button type="submit" class="btn-primary" style="margin-top: 0; height: 46px;">Add Sport</button>
+        </form>
+    </div>
+
+    <!-- SEARCH FORM -->
+    <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Assign Roles</h3>
+    <form method="GET" action="{% url 'sports_admin_dashboard' %}" style="flex-direction: row; align-items: flex-end; margin-bottom: 2rem; gap: 10px;">
+        <div class="form-group" style="flex-grow: 1;">
+            <label for="srn_search">Search Student SRN</label>
+            <input type="text" id="srn_search" name="srn" value="{{ search_query }}" placeholder="e.g., 01FE22BCS001" required>
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top: 0; height: 46px;">Search</button>
+    </form>
+
+    <!-- SEARCH RESULTS TABLE -->
+    {% if search_query %}
+        {% if users %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>SRN</th>
+                        <th>Name</th>
+                        <th>Current Role</th>
+                        <th>Assign New Role & Sport</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td style="font-weight: bold;">{{ u.srn }}</td>
+                        <td>{{ u.full_name }}</td>
+                        <td>
+                            <span class="badge {% if u.role == 'STUDENT' %}badge-info{% else %}badge-success{% endif %}">
+                                {{ u.role }}
+                            </span>
+                        </td>
+                        <td>
+                            <form method="POST" action="{% url 'sports_admin_dashboard' %}" style="flex-direction: row; gap: 10px; align-items: center;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="assign_role">
+                                <input type="hidden" name="user_id" value="{{ u.id }}">
+                                
+                                <select name="new_role" id="role_{{ u.id }}" class="custom-select" style="width: auto; padding: 0.5rem;" onchange="toggleSportRequirement('{{ u.id }}')" required>
+                                    <option value="STUDENT" {% if u.role == 'STUDENT' %}selected{% endif %}>Student</option>
+                                    <option value="CAPTAIN" {% if u.role == 'CAPTAIN' %}selected{% endif %}>Captain</option>
+                                    <option value="COACH" {% if u.role == 'COACH' %}selected{% endif %}>Coach</option>
+                                    <option value="SPORTS_ADMIN" {% if u.role == 'SPORTS_ADMIN' %}selected{% endif %}>Admin</option>
+                                </select>
+
+                                <select name="sport_id" id="sport_{{ u.id }}" class="custom-select" style="width: auto; padding: 0.5rem;">
+                                    <option value="" selected>-- Select Sport --</option>
+                                    {% for sport in sports %}
+                                        <option value="{{ sport.id }}">{{ sport.name }}</option>
+                                    {% endfor %}
+                                </select>
+
+                                <button type="submit" class="btn-primary" style="padding: 0.5rem 1rem; margin-top: 0;">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p style="color: var(--primary-red); font-weight: bold;">No users found matching "{{ search_query }}".</p>
+        {% endif %}
+    {% endif %}
+</div>
+
+<!-- Tiny script to highlight the sport dropdown if Captain/Coach is selected -->
+<script>
+    function toggleSportRequirement(userId) {
+        const roleSelect = document.getElementById('role_' + userId);
+        const sportSelect = document.getElementById('sport_' + userId);
+        
+        if (roleSelect.value === 'CAPTAIN' || roleSelect.value === 'COACH') {
+            sportSelect.setAttribute('required', 'required');
+            sportSelect.style.border = '1px solid var(--primary-red)';
+        } else {
+            sportSelect.removeAttribute('required');
+            sportSelect.style.border = '1px solid #D1D5DB';
+        }
+    }
+    
+    // Run on page load for existing selections
+    document.addEventListener("DOMContentLoaded", function() {
+        {% for u in users %}
+            toggleSportRequirement('{{ u.id }}');
+        {% endfor %}
+    });
+</script>
+{% endblock %}

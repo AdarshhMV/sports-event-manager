@@ -47,6 +47,11 @@ class User(AbstractUser):
         default='STUDENT'
     )
 
+    # --- Added for OTP Verification ---
+    otp_code = models.CharField(max_length=6, blank=True, null=True)
+    is_verified = models.BooleanField(default=False)
+    # ----------------------------------
+
     objects = UserManager()
 
     USERNAME_FIELD = 'srn'
