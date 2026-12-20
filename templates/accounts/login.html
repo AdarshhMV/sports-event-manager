@@ -11,8 +11,12 @@
         Sign in to your Sports Event Manager account
     </p>
 
-    {% if error %}
-        <p class="form-error" style="text-align: left;">{{ error }}</p>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="form-error" style="text-align: left; margin-bottom: 1rem; {% if message.tags == 'success' %}background-color: #e6ffed; border-color: #28a745; color: #155724;{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
     {% endif %}
 
     <form method="POST" style="text-align: left;">
