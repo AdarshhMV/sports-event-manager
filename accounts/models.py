@@ -34,6 +34,7 @@ class User(AbstractUser):
         ('STUDENT', 'Student'),
         ('CAPTAIN', 'Captain'),
         ('COACH', 'Coach'),
+        ('VOLUNTEER', 'Volunteer'),
         ('SPORTS_ADMIN', 'Sports Admin'),
     ]
 

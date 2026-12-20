@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sports Event Manager</title>
+    <title>{% block title %}SPORTICKS{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
@@ -13,6 +13,7 @@
     {% if not user.is_authenticated or public_view %}
         <nav class="public-navbar">
             <h2>Sports Event Manager</h2>
+            <a class="results-link" href="{% url 'match_results' %}">Match Results</a>
         </nav>
     {% else %}
         <header class="dashboard-header">
@@ -33,17 +34,23 @@
                 <ul class="sidebar-menu">
                     <li><a href="{% url 'home' %}">Dashboard Home</a></li>
                     <li><a href="{% url 'sports_registration' %}">Sports Registration</a></li>
-                    <li><a href="#">Event Details</a></li>
-                    <li><a href="#">Ticket Booking</a></li>
-                    <li><a href="#">Match Results</a></li>
+                    <li><a href="{% url 'event_list' %}">Event Details</a></li>
+                    <li><a href="{% url 'event_list' %}">Ticket Booking</a></li>
+                    <li><a href="{% url 'match_results' %}">Match Results</a></li>
                     
                     <!-- NEW: Manage Team (Only visible to Authorities/Captains/Coaches) -->
-                    {% if user.role != 'STUDENT' %}
+                    {% if user.role != 'STUDENT' and user.role != 'VOLUNTEER' %}
                     <li><a href="{% url 'manage_team' %}" class="sidebar-link-accent">Manage Team</a></li>
                     {% endif %}
 
-                    <!-- NEW: Role Management (Only visible to Sports Admins) -->
+                    <!-- NEW: Stand QR Scanner (Only visible to Volunteers & Sports Admins) -->
+                    {% if user.role == 'VOLUNTEER' or user.role == 'SPORTS_ADMIN' %}
+                    <li><a href="{% url 'scan_ticket' %}" class="sidebar-link-accent">Scan Tickets (Stand)</a></li>
+                    {% endif %}
+
+                    <!-- NEW: Role & Event Management (Only visible to Sports Admins) -->
                     {% if user.role == 'SPORTS_ADMIN' %}
+                    <li><a href="{% url 'manage_events' %}" class="sidebar-link-accent">Manage Events</a></li>
                     <li><a href="{% url 'sports_admin_dashboard' %}" class="sidebar-link-accent">Role Management</a></li>
                     {% endif %}
                     
@@ -51,12 +58,12 @@
                     <li><a href="{% url 'my_team' %}">My Team (Roster)</a></li>
                     
                     <li><a href="{% url 'my_registrations' %}">My Registrations</a></li>
-                    <li><a href="#">My Tickets</a></li>
+                    <li><a href="{% url 'my_tickets' %}">My Tickets</a></li>
                     <li><a href="{% url 'profile' %}">My Profile</a></li>
                     <li>
                         <form action="{% url 'logout' %}" method="post" class="logout-form">
                             {% csrf_token %}
-                            <button type="submit" class="logout-btn">Logout</button>
+                            <button type="submit" class="btn-danger logout-btn">Logout</button>
                         </form>
                     </li>
                 </ul>
@@ -67,7 +74,16 @@
 
         <!-- DYNAMIC MAIN CONTENT AREA -->
         <main class="{% if user.is_authenticated and not public_view %}main-content{% else %}public-content{% endif %}">
-            
+            {% if messages %}
+                <div class="message-stack" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% elif message.tags == 'warning' %}alert-warning{% else %}alert-info{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
             {% block content %}
             <!-- Child templates inject content here -->
             {% endblock %}

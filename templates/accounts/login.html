@@ -4,18 +4,18 @@
 
 {% block content %}
 
-<div class="auth-panel" style="text-align: center;">
+<div class="auth-panel auth-panel-centered">
     
-    <h2 style="margin-bottom: 0.5rem; color: var(--black);">Welcome Back</h2>
-    <p style="color: var(--text-grey); margin-bottom: 2rem; font-size: 0.95rem;">
+    <h2 class="auth-heading">Welcome Back</h2>
+    <p class="auth-description">
         Sign in to your Sports Event Manager account
     </p>
 
     {% if error %}
-        <p class="form-error" style="text-align: left;">{{ error }}</p>
+        <p class="form-error">{{ error }}</p>
     {% endif %}
 
-    <form method="POST" style="text-align: left;">
+    <form method="POST">
         {% csrf_token %}
 
         <div class="form-group">
@@ -28,14 +28,14 @@
             <input type="password" id="password" name="password" placeholder="Enter your password" required>
         </div>
 
-        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem; padding: 1rem;">
+        <button type="submit" class="btn-primary button-full">
             Sign In
         </button>
     </form>
 
-    <p style="margin-top: 2rem; font-size: 0.95rem; color: var(--text-grey);">
+    <p class="auth-footer">
         Don't have an account? 
-        <a href="{% url 'signup' %}" style="font-weight: 600;">Create one</a>
+        <a href="{% url 'signup' %}">Create one</a>
     </p>
 
 </div>

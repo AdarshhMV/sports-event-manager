@@ -2,12 +2,12 @@
 
 {% block content %}
 <div class="card">
-    <h2 style="margin-bottom: 0.5rem;">Sports Registration</h2>
-    <p style="color: var(--text-grey); font-size: 0.95rem;">
+    <h2 class="page-title">Sports Registration</h2>
+    <p class="muted-copy">
         Registering as: <strong>{{ request.user.srn }}</strong> ({{ request.user.email }})
     </p>
     
-    <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid #E5E7EB;">
+    <hr class="section-divider">
     
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
@@ -23,12 +23,12 @@
                 {{ field.label_tag }}
                 {{ field }}
                 {% if field.errors %}
-                    <span style="color: var(--primary-red); font-size: 0.85rem;">{{ field.errors.0 }}</span>
+                    <span class="field-error">{{ field.errors.0 }}</span>
                 {% endif %}
             </div>
         {% endfor %}
         
-        <button type="submit" class="btn-primary" style="margin-top: 1rem;">Submit Registration</button>
+        <button type="submit" class="btn-primary">Submit Registration</button>
     </form>
 </div>
 {% endblock %}

@@ -2,8 +2,8 @@
 
 {% block content %}
 <div class="card">
-    <h2 style="margin-bottom: 0.5rem;">Manage Team</h2>
-    <p style="color: var(--text-grey); margin-bottom: 1.5rem;">
+    <h2 class="page-title">Manage Team</h2>
+    <p class="muted-copy section-intro">
         Viewing registrations for: 
         {% for sport in managed_sports %}
             <strong>{{ sport.name }}</strong>{% if not forloop.last %}, {% endif %}
@@ -33,14 +33,14 @@
                     
                     <!-- UPDATED: Interactive Toggle Buttons -->
                     <td>
-                        <form action="{% url 'toggle_team_status' reg.id %}" method="POST" style="margin: 0;">
+                        <form action="{% url 'toggle_team_status' reg.id %}" method="POST" class="inline-form">
                             {% csrf_token %}
                             {% if reg.is_team_member %}
-                                <button type="submit" class="status-toggle is-selected">
+                                <button type="submit" class="btn-danger button-compact">
                                     ✓ Selected (Click to Remove)
                                 </button>
                             {% else %}
-                                <button type="submit" class="status-toggle is-pending">
+                                <button type="submit" class="btn-success button-compact">
                                     Pending (Click to Select)
                                 </button>
                             {% endif %}
@@ -56,8 +56,8 @@
         </table>
         </div>
     {% else %}
-        <div style="padding: 2rem; text-align: center; background-color: var(--light-grey); border-radius: 8px;">
-            <p style="color: var(--text-grey); margin: 0;">No students have registered for your assigned sports yet.</p>
+        <div class="empty-state">
+            <p>No students have registered for your assigned sports yet.</p>
         </div>
     {% endif %}
 </div>

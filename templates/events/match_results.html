@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2 class="page-title">Match Results</h2>
+    <div class="card-grid">
+        {% for result in results %}
+        <article class="card match-result-card">
+            <span class="badge badge-completed">{{ result.event.status }}</span>
+            <h3>{{ result.event.title }}</h3>
+            <p class="muted-copy">{{ result.event.sport.name }} · {{ result.event.venue }} · {{ result.event.start_at|date:"d M Y" }}</p>
+            <div class="match-score">
+                <div>
+                    <strong>{{ result.team_a_score }}</strong>
+                    <span>{{ result.team_a_name }}</span>
+                </div>
+                <span aria-hidden="true">—</span>
+                <div>
+                    <strong>{{ result.team_b_score }}</strong>
+                    <span>{{ result.team_b_name }}</span>
+                </div>
+            </div>
+            <p><strong>Result:</strong> {{ result.winner }}</p>
+            {% if result.remarks %}<p class="muted-copy">{{ result.remarks }}</p>{% endif %}
+        </article>
+        {% empty %}
+        <p class="empty-state">No match results have been published yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

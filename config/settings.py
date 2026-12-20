@@ -14,12 +14,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-k@g4pee_k-&hw#pocg-!@bz9e61v#=9z!h9_!a$u@c!#r3!8z8')
+SECRET_KEY = os.environ['SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+DEBUG = os.environ.get('DEBUG', 'False').strip().lower() in {'true', '1', 'yes'}
 
-ALLOWED_HOSTS = ['*'] # Allowing all for local dev; restrict this in Sprint 3
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -32,6 +36,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'core',
     'accounts',
+    'events',
     'django.contrib.staticfiles',
 ]
 
@@ -125,5 +130,8 @@ AUTH_USER_MODEL = 'accounts.User'
 # Authentication Settings
 LOGIN_URL = 'login'
 
-# Keeping console backend for Sprint 1 local development
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# Keeping the console backend as the local development default.
+EMAIL_BACKEND = os.environ.get(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend',
+)

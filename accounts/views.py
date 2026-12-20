@@ -1,9 +1,14 @@
-import random
+import secrets
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
-from django.core.mail import send_mail
 from django.contrib import messages
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from django.views.decorators.http import require_POST
+from core.notifications import notification_worker
 from .models import User
+
 
 def login_view(request):
     if request.method == 'POST':
@@ -17,12 +22,13 @@ def login_view(request):
         )
 
         if user is not None:
-            # You can add logic here to check if user.is_verified is True 
-            # before logging them in if you want to strictly enforce verification.
+            if not user.is_verified:
+                request.session['verification_srn'] = user.srn
+                messages.error(request, 'Account not verified. Please complete OTP verification first.')
+                return redirect('verify_otp')
             login(request, user)
             return redirect('home')
 
-        # Use messages framework so it renders in the HTML template alert block
         messages.error(request, 'Invalid SRN or password.')
         return render(request, 'accounts/login.html', {'public_view': True})
 
@@ -31,10 +37,15 @@ def login_view(request):
 
 def signup_view(request):
     if request.method == 'POST':
-        full_name = request.POST.get('full_name')  
-        srn = request.POST.get('srn')
-        email = request.POST.get('email')
+        full_name = request.POST.get('full_name')
+        srn = request.POST.get('srn', '').strip()
+        email = request.POST.get('email', '').strip()
         password = request.POST.get('password')
+        full_name = full_name.strip() if full_name else ''
+
+        if not all((full_name, srn, email, password)):
+            messages.error(request, "All fields are required.")
+            return render(request, 'accounts/signup.html', {'public_view': True})
 
         if User.objects.filter(srn=srn).exists():
             messages.error(request, 'An account with this SRN already exists.')
@@ -44,30 +55,41 @@ def signup_view(request):
             messages.error(request, 'An account with this email already exists.')
             return render(request, 'accounts/signup.html', {'public_view': True})
 
-        # 1. Create the user, hardcoding the role to STUDENT
-        user = User.objects.create_user(
-            srn=srn,
-            email=email,
-            password=password,
-            full_name=full_name,
+        try:
+            validate_password(password, user=User(srn=srn, email=email, full_name=full_name))
+        except ValidationError as exc:
+            for error in exc.messages:
+                messages.error(request, error)
+            return render(request, 'accounts/signup.html', {'public_view': True})
+
+        # Generate the OTP before saving so the unverified state is complete.
+        otp_code = f"{secrets.randbelow(900000) + 100000}"
+        try:
+            with transaction.atomic():
+                User.objects.create_user(
+                    srn=srn,
+                    email=email,
+                    password=password,
+                    full_name=full_name,
+                    role='STUDENT',
+                    otp_code=otp_code,
+                    is_verified=False,
+                )
+        except IntegrityError:
+            if User.objects.filter(srn=srn).exists():
+                messages.error(request, 'An account with this SRN already exists.')
+            elif User.objects.filter(email=email).exists():
+                messages.error(request, 'An account with this email already exists.')
+            else:
+                raise
+            return render(request, 'accounts/signup.html', {'public_view': True})
+
+        # 4. Enqueue verification email into the async FIFO + Mutex worker
+        notification_worker.enqueue_email(
+            subject='Verify Your Account',
+            message=f'Hello {full_name},\n\nYour verification code is: {otp_code}',
+            recipient_email=email,
         )
-        user.role = 'STUDENT'
-
-        # 2. Generate a 6-digit OTP
-        otp_code = str(random.randint(100000, 999999))
-
-        # 3. Save OTP and set verification status
-        user.otp_code = otp_code
-        user.is_verified = False
-        user.save()
-
-        # 4. Print the email to the console
-        subject = 'Verify Your Account'
-        message = f'Hello {full_name},\n\nYour verification code is: {otp_code}'
-        from_email = 'noreply@yourproject.com'
-        recipient_list = [email]
-        
-        send_mail(subject, message, from_email, recipient_list)
 
         # 5. Save the SRN in the session to use in the verify view
         request.session['verification_srn'] = srn
@@ -78,40 +100,40 @@ def signup_view(request):
 
 
 def verify_otp_view(request):
-    # Retrieve the SRN from the session
     srn = request.session.get('verification_srn')
-    
+
     if not srn:
         return redirect('signup')
 
     if request.method == 'POST':
         entered_otp = request.POST.get('otp')
-        
+
         try:
-            user = User.objects.get(srn=srn)
-            
-            # Check if entered code matches the database
-            if user.otp_code == entered_otp:
-                user.is_verified = True
-                user.otp_code = ''  # Clear the OTP code
-                user.save()
-                
-                # Clean up session
-                if 'verification_srn' in request.session:
-                    del request.session['verification_srn']
-                    
-                messages.success(request, 'Account verified! You can now log in.')
-                return redirect('login')
-            else:
-                messages.error(request, 'Invalid verification code. Please try again.')
-                return render(request, 'accounts/verify_otp.html', {'public_view': True})
-                
+            with transaction.atomic():
+                user = User.objects.select_for_update().get(srn=srn)
+                is_valid = bool(user.otp_code and entered_otp) and secrets.compare_digest(
+                    user.otp_code,
+                    entered_otp,
+                )
+                if is_valid:
+                    user.is_verified = True
+                    user.otp_code = ''
+                    user.save(update_fields=['is_verified', 'otp_code'])
         except User.DoesNotExist:
             return redirect('signup')
+
+        if is_valid:
+            del request.session['verification_srn']
+            messages.success(request, 'Account verified! You can now log in.')
+            return redirect('login')
+
+        messages.error(request, 'Invalid verification code. Please try again.')
+        return render(request, 'accounts/verify_otp.html', {'public_view': True})
 
     return render(request, 'accounts/verify_otp.html', {'public_view': True})
 
 
+@require_POST
 def logout_view(request):
     logout(request)
     return redirect('login')

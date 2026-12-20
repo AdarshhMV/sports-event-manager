@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2 class="page-title">Upcoming Campus Matches & Spectator Tickets</h2>
+
+    {% if unpaid_fine %}
+    <div class="alert alert-error">
+        <strong>Booking Locked:</strong> You have an unpaid ₹{{ unpaid_fine.amount }} fine for missing
+        <em>{{ unpaid_fine.ticket.booking.event.title }}</em>.
+        <a href="{% url 'my_tickets' %}">Pay Fine in My Tickets</a>
+    </div>
+    {% endif %}
+
+    <div class="card-grid">
+        {% for ev in events %}
+        <div class="card event-card">
+            <h3>{{ ev.title }}</h3>
+            <p><strong>Sport:</strong> {{ ev.sport.name }}</p>
+            <p><strong>Venue:</strong> {{ ev.venue }}</p>
+            <p><strong>When:</strong> {{ ev.start_at|date:"d M Y, H:i" }} – {{ ev.end_at|date:"H:i" }}</p>
+            <p><strong>Seats Available:</strong> {{ ev.available_seats }} / {{ ev.capacity }}</p>
+
+            {% if ev.already_booked %}
+                <a href="{% url 'my_tickets' %}" class="btn-secondary">View My Ticket</a>
+            {% elif ev.is_team_member_for_sport %}
+                <button disabled class="btn-disabled">Team Member (Player Entry)</button>
+            {% elif unpaid_fine %}
+                <button disabled class="btn-disabled">Clear ₹20 Fine to Book</button>
+            {% elif ev.available_seats == 0 %}
+                <button disabled class="btn-disabled">Sold Out</button>
+            {% else %}
+                <form method="POST" action="{% url 'book_ticket' ev.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-primary">Book 1 Ticket (USN: {{ request.user.srn }})</button>
+                </form>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p>No upcoming events open for ticket booking.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

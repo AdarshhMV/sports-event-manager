@@ -2,30 +2,20 @@
 
 {% block content %}
 <section class="auth-panel">
-<div style="text-align: center; margin-bottom: 1.5rem;">
-    <h2 style="color: var(--primary-red);">Verify Account</h2>
-    <p style="color: var(--text-grey);">Check your email for the 6-digit code.</p>
+<div class="auth-intro">
+    <h2>Verify Account</h2>
+    <p>Check your email for the 6-digit code.</p>
 </div>
-
-{% if messages %}
-    {% for message in messages %}
-        <div class="form-error" style="margin-bottom: 1rem;">
-            {{ message }}
-        </div>
-    {% endfor %}
-{% endif %}
 
 <form method="POST" action="{% url 'verify_otp' %}">
     {% csrf_token %}
     
     <div class="form-group">
-        <label for="otp" style="text-align: center;">Enter OTP</label>
-        <!-- Inline styles added here to make the OTP input look like a code block -->
-        <input type="text" id="otp" name="otp" placeholder="123456" maxlength="6" required 
-               style="text-align: center; letter-spacing: 8px; font-size: 1.5rem; font-weight: bold; padding: 1rem;">
+        <label for="otp" class="otp-label">Enter OTP</label>
+        <input type="text" id="otp" name="otp" placeholder="123456" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" class="otp-input" required>
     </div>
 
-    <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem;">Verify Code</button>
+    <button type="submit" class="btn-success button-full">Verify Code</button>
 </form>
 </section>
 {% endblock %}

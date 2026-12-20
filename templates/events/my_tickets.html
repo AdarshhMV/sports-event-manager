@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2 class="page-title">My Digital Tickets & Fines</h2>
+
+    {% if unpaid_fines %}
+    <div class="alert alert-warning">
+        <h3>Pending No-Show Fines</h3>
+        {% for fine in unpaid_fines %}
+        <div class="fine-row">
+            <span>
+                Missed Match: <strong>{{ fine.ticket.booking.event.title }}</strong> — Penalty: <strong>₹{{ fine.amount }}</strong>
+            </span>
+            <form method="POST" action="{% url 'pay_fine' fine.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-success">Pay ₹{{ fine.amount }} & Unlock Booking</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card-grid">
+        {% for t in tickets %}
+        <div class="card ticket-card">
+            <h3>{{ t.booking.event.title }}</h3>
+            <p>{{ t.booking.event.sport.name }} • {{ t.booking.event.venue }}</p>
+            <p>{{ t.booking.event.start_at|date:"d M Y, H:i" }}</p>
+            <p><strong>USN:</strong> {{ request.user.srn }}</p>
+
+            {% if t.status == 'ISSUED' %}
+                <img src="{% url 'ticket_qr_image' t.ticket_code %}" alt="Ticket QR" class="ticket-qr">
+                <p class="ticket-code">{{ t.ticket_code }}</p>
+                <span class="badge badge-issued">STATUS: READY FOR STAND SCAN</span>
+            {% elif t.status == 'USED' %}
+                <p class="badge badge-used">
+                    ENTERED AT {{ t.verified_at|date:"H:i" }}
+                </p>
+            {% elif t.status == 'NO_SHOW' %}
+                <p class="badge badge-no-show">
+                    NO-SHOW (₹20 Fine Applied)
+                </p>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p>You have not booked any spectator tickets yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

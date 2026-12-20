@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import path
-
+from django.urls import path, include
 # Added sports_admin_dashboard to this import list
 from core.views import dashboard, sports_registration, my_registrations, profile, manage_team, toggle_team_status, my_team, sports_admin_dashboard
 
@@ -20,7 +20,7 @@ urlpatterns = [
     path('login/', login_view, name='login'),
     path('signup/', signup_view, name='signup'),
     path('logout/', logout_view, name='logout'),
-    
+    path('', include('events.urls')),
     # OTP route
     path('verify-otp/', verify_otp_view, name='verify_otp'),
     

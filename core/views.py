@@ -1,9 +1,12 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import IntegrityError, transaction
 from accounts.models import User
 from .models import Registration, AuthorityAssignment, Sport
 from .forms import RegistrationForm
+
+TEAM_AUTHORITY_ROLES = {'CAPTAIN', 'COACH', 'SPORTS_ADMIN'}
 
 
 @login_required
@@ -23,8 +26,13 @@ def sports_registration(request):
             if Registration.objects.filter(user=request.user, sport=registration.sport).exists():
                 form.add_error('sport', 'You are already registered for this sport.')
             else:
-                registration.save()
-                return redirect('my_registrations') 
+                try:
+                    with transaction.atomic():
+                        registration.save()
+                except IntegrityError:
+                    form.add_error('sport', 'You are already registered for this sport.')
+                else:
+                    return redirect('my_registrations')
     else:
         form = RegistrationForm()
         
@@ -44,12 +52,16 @@ def profile(request):
 
 @login_required
 def manage_team(request):
-    # Security check: Kick out regular students
-    if request.user.role == 'STUDENT':
+    if request.user.role not in TEAM_AUTHORITY_ROLES:
+        messages.error(request, "Access denied. Team management is restricted to assigned authorities.")
+        return redirect('home')
+
+    assignments = AuthorityAssignment.objects.filter(user=request.user)
+    if not assignments.exists():
+        messages.error(request, "Access denied. Team management is restricted to assigned authorities.")
         return redirect('home')
         
     # Fetch sports assigned to this specific authority
-    assignments = AuthorityAssignment.objects.filter(user=request.user)
     managed_sports = [assignment.sport for assignment in assignments]
     
     # Fetch all students registered for those specific sports
@@ -63,16 +75,19 @@ def manage_team(request):
 
 @login_required
 def toggle_team_status(request, reg_id):
-    if request.method == 'POST' and request.user.role != 'STUDENT':
-        # Find the specific registration
-        registration = get_object_or_404(Registration, id=reg_id)
-        
-        # Verify this captain is actually assigned to this sport
-        if AuthorityAssignment.objects.filter(user=request.user, sport=registration.sport).exists():
-            # Flip the status and save
-            registration.is_team_member = not registration.is_team_member
-            registration.save()
-            
+    if request.user.role not in TEAM_AUTHORITY_ROLES:
+        messages.error(request, "Access denied. Team selection is restricted to authorities.")
+        return redirect('home')
+    if request.method != 'POST':
+        return redirect('manage_team')
+
+    registration = get_object_or_404(Registration, id=reg_id)
+    if AuthorityAssignment.objects.filter(user=request.user, sport=registration.sport).exists():
+        registration.is_team_member = not registration.is_team_member
+        registration.save(update_fields=['is_team_member'])
+    else:
+        messages.error(request, "You are not assigned to manage this sport.")
+
     return redirect('manage_team')
 
 
@@ -84,10 +99,13 @@ def my_team(request):
         # Find sports where this specific student was selected
         my_selections = Registration.objects.filter(user=request.user, is_team_member=True)
         sports_involved = [reg.sport for reg in my_selections]
-    else:
+    elif request.user.role in TEAM_AUTHORITY_ROLES:
         # Find sports assigned to this captain/coach
         assignments = AuthorityAssignment.objects.filter(user=request.user)
         sports_involved = [assignment.sport for assignment in assignments]
+    else:
+        messages.error(request, "Access denied. Team rosters are not available for this role.")
+        return redirect('home')
         
     # Build the roster of approved students for each relevant sport
     for sport in sports_involved:
@@ -132,30 +150,26 @@ def sports_admin_dashboard(request):
             sport_id = request.POST.get('sport_id')
             
             target_user = get_object_or_404(User, id=user_id)
-            
-            # Backend Validation: Prevent assigning Captain/Coach without a sport
+
+            valid_roles = {role for role, _ in User.ROLE_CHOICES}
+            if new_role not in valid_roles:
+                messages.error(request, "Select a valid role.")
+                return redirect(f"{request.path}?srn={search_query}")
+
             if new_role in ['CAPTAIN', 'COACH'] and not sport_id:
                 messages.error(request, f"You must select a sport when assigning a {new_role}.")
                 return redirect(f"{request.path}?srn={search_query}")
-                
-            target_user.role = new_role
-            target_user.save()
-            
-            # If demoted to student, remove all sports authority assignments
-            if new_role == 'STUDENT':
+
+            sport = get_object_or_404(Sport, id=sport_id) if new_role in ['CAPTAIN', 'COACH'] else None
+            with transaction.atomic():
+                target_user.role = new_role
+                target_user.save(update_fields=['role'])
                 AuthorityAssignment.objects.filter(user=target_user).delete()
-                messages.success(request, f"Successfully updated {target_user.srn} to STUDENT.")
-                
-            # If promoted to Captain/Coach, link them to the specific sport
-            elif new_role in ['CAPTAIN', 'COACH'] and sport_id:
-                sport = get_object_or_404(Sport, id=sport_id)
-                
-                # Clear any previous assignments so they don't hold conflicting roles
-                AuthorityAssignment.objects.filter(user=target_user).delete()
-                AuthorityAssignment.objects.create(user=target_user, sport=sport)
-                
+                if sport:
+                    AuthorityAssignment.objects.create(user=target_user, sport=sport)
+
+            if sport:
                 messages.success(request, f"Successfully assigned {target_user.srn} as {new_role} for {sport.name}.")
-                
             else:
                 messages.success(request, f"Successfully updated {target_user.srn} to {new_role}.")
                 

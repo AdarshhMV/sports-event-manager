@@ -1,0 +1,21 @@
+event_key,team_a_name,team_b_name,team_a_score,team_b_score,winner,remarks,published_by_user_key
+E021,Demo Eagles,Demo Tigers,3,0,Demo Eagles,Synthetic match result for testing.,U001
+E022,Demo Eagles,Demo Tigers,0,2,Demo Tigers,Synthetic match result for testing.,U001
+E023,Demo Eagles,Demo Tigers,3,4,Demo Tigers,Synthetic match result for testing.,U001
+E024,Demo Eagles,Demo Tigers,0,0,Draw,Synthetic match result for testing.,U001
+E025,Demo Eagles,Demo Tigers,3,2,Demo Eagles,Synthetic match result for testing.,U001
+E026,Demo Eagles,Demo Tigers,0,4,Demo Tigers,Synthetic match result for testing.,U001
+E027,Demo Eagles,Demo Tigers,3,0,Demo Eagles,Synthetic match result for testing.,U001
+E028,Demo Eagles,Demo Tigers,0,2,Demo Tigers,Synthetic match result for testing.,U001
+E029,Demo Eagles,Demo Tigers,3,4,Demo Tigers,Synthetic match result for testing.,U001
+E030,Demo Eagles,Demo Tigers,0,0,Draw,Synthetic match result for testing.,U001
+E031,Demo Eagles,Demo Tigers,3,2,Demo Eagles,Synthetic match result for testing.,U001
+E032,Demo Eagles,Demo Tigers,0,4,Demo Tigers,Synthetic match result for testing.,U001
+E033,Demo Eagles,Demo Tigers,3,0,Demo Eagles,Synthetic match result for testing.,U001
+E034,Demo Eagles,Demo Tigers,0,2,Demo Tigers,Synthetic match result for testing.,U001
+E035,Demo Eagles,Demo Tigers,3,4,Demo Tigers,Synthetic match result for testing.,U001
+E036,Demo Eagles,Demo Tigers,0,0,Draw,Synthetic match result for testing.,U001
+E037,Demo Eagles,Demo Tigers,3,2,Demo Eagles,Synthetic match result for testing.,U001
+E038,Demo Eagles,Demo Tigers,0,4,Demo Tigers,Synthetic match result for testing.,U001
+E039,Demo Eagles,Demo Tigers,3,0,Demo Eagles,Synthetic match result for testing.,U001
+E040,Demo Eagles,Demo Tigers,0,2,Demo Tigers,Synthetic match result for testing.,U001

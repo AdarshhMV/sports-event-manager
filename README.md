@@ -114,3 +114,10 @@ Backend / API
    ↓
 Online Database
 ```
+
+### Expired Ticket Processing
+
+Expired, unscanned tickets are evaluated when a user opens the event list or
+their tickets page, and before a new ticket booking. For unattended processing,
+schedule `python manage.py process_no_shows` to run periodically (for example,
+with Windows Task Scheduler or the deployment platform's scheduler).

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container">
+    <h2 class="page-title">Stand Entry Verification</h2>
+
+    <section class="card scanner-panel">
+        <h3>Scan QR Code or Enter Ticket Code</h3>
+        <p class="muted-copy">Allow camera access to scan a ticket QR code, or enter its 4-character code below.</p>
+
+        <div class="form-actions">
+            <button type="button" class="btn-secondary" id="start-camera">Open Camera to Scan QR</button>
+            <button type="button" class="btn-danger" id="stop-camera" disabled>Stop Camera</button>
+        </div>
+        <video id="scanner-video" class="scanner-video" playsinline muted hidden></video>
+        <p id="scanner-status" class="muted-copy" aria-live="polite"></p>
+
+        <form method="POST" class="scan-form">
+            {% csrf_token %}
+            <label for="ticket_code">Ticket code</label>
+            <input type="text" id="ticket_code" name="ticket_code" placeholder="e.g. 1RX9" maxlength="4" minlength="4" pattern="[A-Za-z0-9]{4}" autocomplete="off" required>
+            <button type="submit" class="btn-success">Verify & Confirm Entry</button>
+        </form>
+    </section>
+
+    {% if scan_result %}
+    <div class="scan-alert {% if scan_result.is_valid %}scan-valid{% else %}scan-invalid{% endif %}" role="status">
+        <strong>{{ scan_result.message }}</strong>
+    </div>
+    {% endif %}
+
+    <h3>Your Recent Stand Scans</h3>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Ticket Code</th>
+                    <th>Spectator (USN)</th>
+                    <th>Event</th>
+                    <th>Entered At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in recent_scans %}
+                <tr>
+                    <td class="ticket-code">{{ s.ticket_code }}</td>
+                    <td>{{ s.booking.user.full_name }} ({{ s.booking.user.srn }})</td>
+                    <td>{{ s.booking.event.title }}</td>
+                    <td>{{ s.verified_at|date:"d M, H:i:s" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No tickets scanned by you yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<script src="{% static 'js/qr-scanner.js' %}" defer></script>
+{% endblock %}

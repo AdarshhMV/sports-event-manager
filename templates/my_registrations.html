@@ -2,7 +2,7 @@
 
 {% block content %}
 <div class="card">
-    <h2 style="margin-bottom: 1rem;">My Registrations</h2>
+    <h2 class="page-title">My Registrations</h2>
     
     {% if registrations %}
         <div class="table-responsive">
@@ -34,8 +34,8 @@
         </table>
         </div>
     {% else %}
-        <p style="color: var(--text-grey);">You have not registered for any sports yet.</p>
-        <a href="{% url 'sports_registration' %}" class="btn-primary" style="display: inline-block; margin-top: 1rem;">Register Now</a>
+        <p class="muted-copy">You have not registered for any sports yet.</p>
+        <a href="{% url 'sports_registration' %}" class="btn-primary">Register Now</a>
     {% endif %}
 </div>
 {% endblock %}

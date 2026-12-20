@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2 class="page-title">Sports Event Calendar</h2>
+
+    <form method="POST" class="card">
+        {% csrf_token %}
+        <h3>Schedule New Event</h3>
+        <div class="result-form-grid">
+            <div>
+                <label>Sport</label>
+                <select name="sport" required>
+                    {% for s in sports %}
+                    <option value="{{ s.id }}">{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Event Title</label>
+                <input type="text" name="title" placeholder="e.g. Cricket Final" required>
+            </div>
+            <div>
+                <label>Venue</label>
+                <input type="text" name="venue" placeholder="e.g. Main Ground" required>
+            </div>
+            <div>
+                <label>Start Date & Time</label>
+                <input type="datetime-local" name="start_at" required>
+            </div>
+            <div>
+                <label>End Date & Time</label>
+                <input type="datetime-local" name="end_at" required>
+            </div>
+            <div>
+                <label>Spectator Capacity</label>
+                <input type="number" name="capacity" min="1" value="100" required>
+            </div>
+        </div>
+        <button type="submit" class="btn-primary">Add Event to Calendar</button>
+    </form>
+
+    <h3 class="section-heading">Scheduled & Past Events</h3>
+    <div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Sport</th>
+                <th>Venue</th>
+                <th>Time</th>
+                <th>Capacity</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ev in events %}
+            <tr>
+                <td>{{ ev.title }}</td>
+                <td>{{ ev.sport.name }}</td>
+                <td>{{ ev.venue }}</td>
+                <td>{{ ev.start_at|date:"d M Y, H:i" }} – {{ ev.end_at|date:"H:i" }}</td>
+                <td>{{ ev.capacity }}</td>
+                <td><span class="badge {% if ev.status == 'SCHEDULED' %}badge-scheduled{% elif ev.status == 'COMPLETED' %}badge-completed{% else %}badge-cancelled{% endif %}">{{ ev.status }}</span></td>
+                <td>
+                    {% if ev.status == 'SCHEDULED' %}
+                    <form method="POST" action="{% url 'close_event' ev.id %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-warning button-compact">Complete & Penalize No-Shows</button>
+                    </form>
+                    {% else %}
+                    <span>Closed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">No events scheduled yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    <section class="event-results-section">
+        <h3 class="page-title">Publish Match Results</h3>
+        {% for ev in completed_events %}
+            <div class="card event-result-card">
+                <h4>{{ ev.title }} — {{ ev.sport.name }}</h4>
+                <form method="POST" action="{% url 'publish_match_result' ev.id %}">
+                    {% csrf_token %}
+                    <div class="result-form-grid">
+                        <div class="form-group">
+                            <label for="team-a-{{ ev.id }}">Team A</label>
+                            <input id="team-a-{{ ev.id }}" name="team_a_name" required value="{{ ev.match_result.team_a_name|default:'' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="team-b-{{ ev.id }}">Team B</label>
+                            <input id="team-b-{{ ev.id }}" name="team_b_name" required value="{{ ev.match_result.team_b_name|default:'' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="score-a-{{ ev.id }}">Team A Score</label>
+                            <input id="score-a-{{ ev.id }}" name="team_a_score" required value="{{ ev.match_result.team_a_score|default:'' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="score-b-{{ ev.id }}">Team B Score</label>
+                            <input id="score-b-{{ ev.id }}" name="team_b_score" required value="{{ ev.match_result.team_b_score|default:'' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="winner-{{ ev.id }}">Winner (team name or Draw)</label>
+                            <input id="winner-{{ ev.id }}" name="winner" required value="{{ ev.match_result.winner|default:'' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="remarks-{{ ev.id }}">Remarks</label>
+                            <input id="remarks-{{ ev.id }}" name="remarks" value="{{ ev.match_result.remarks|default:'' }}">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Publish Result</button>
+                </form>
+            </div>
+        {% empty %}
+            <p class="empty-state">No events available for results yet.</p>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}
