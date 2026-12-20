@@ -1,4 +1,5 @@
-import random
+import hmac
+import secrets
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.core.mail import send_mail
@@ -17,8 +18,11 @@ def login_view(request):
         )
 
         if user is not None:
-            # You can add logic here to check if user.is_verified is True 
-            # before logging them in if you want to strictly enforce verification.
+            if not user.is_verified and not user.is_superuser:
+                request.session['verification_srn'] = user.srn
+                messages.error(request, 'Please verify your account using the OTP before logging in.')
+                return redirect('verify_otp')
+
             login(request, user)
             return redirect('home')
 
@@ -53,8 +57,8 @@ def signup_view(request):
         )
         user.role = 'STUDENT'
 
-        # 2. Generate a 6-digit OTP
-        otp_code = str(random.randint(100000, 999999))
+        # 2. Generate a secure 6-digit OTP
+        otp_code = f"{secrets.randbelow(1_000_000):06d}"
 
         # 3. Save OTP and set verification status
         user.otp_code = otp_code
@@ -85,15 +89,15 @@ def verify_otp_view(request):
         return redirect('signup')
 
     if request.method == 'POST':
-        entered_otp = request.POST.get('otp')
+        entered_otp = (request.POST.get('otp') or '').strip()
         
         try:
             user = User.objects.get(srn=srn)
             
-            # Check if entered code matches the database
-            if user.otp_code == entered_otp:
+            # Check that both OTPs are non-empty and compare securely
+            if user.otp_code and entered_otp and hmac.compare_digest(user.otp_code, entered_otp):
                 user.is_verified = True
-                user.otp_code = ''  # Clear the OTP code
+                user.otp_code = None  # Clear the OTP code
                 user.save()
                 
                 # Clean up session
